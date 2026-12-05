@@ -56,3 +56,28 @@ test('rejects invalid task titles and exposes Prometheus metrics', async () => {
   context.db.close();
   fs.rmSync(context.directory, { recursive: true, force: true });
 });
+
+test('filters tasks by status and returns task summary counts', async () => {
+  const context = testContext();
+  const first = await request(context.app).post('/api/tasks').send({ title: 'Tarea pendiente' });
+  const second = await request(context.app).post('/api/tasks').send({ title: 'Tarea completada' });
+
+  await request(context.app).patch(`/api/tasks/${second.body.data.id}`).send({ completed: true });
+
+  const pendingRes = await request(context.app).get('/api/tasks?status=pending');
+  assert.equal(pendingRes.status, 200);
+  assert.equal(pendingRes.body.data.length, 1);
+  assert.equal(pendingRes.body.data[0].title, first.body.data.title);
+  assert.deepEqual(pendingRes.body.summary, { total: 2, completed: 1, pending: 1 });
+
+  const completedRes = await request(context.app).get('/api/tasks?status=completed');
+  assert.equal(completedRes.status, 200);
+  assert.equal(completedRes.body.data.length, 1);
+  assert.equal(completedRes.body.data[0].title, second.body.data.title);
+
+  const invalidStatus = await request(context.app).get('/api/tasks?status=unknown');
+  assert.equal(invalidStatus.status, 400);
+
+  context.db.close();
+  fs.rmSync(context.directory, { recursive: true, force: true });
+});

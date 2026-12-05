@@ -1,0 +1,24 @@
+{
+  "name": "taskflow-devops",
+  "version": "1.0.0",
+  "description": "Aplicación web simple para demostrar un pipeline DevOps completo.",
+  "private": true,
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test",
+    "lint": "eslint .",
+    "validate": "npm run lint && npm test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "eslint": "^9.17.0",
+    "supertest": "^7.0.0"
+  }
+}

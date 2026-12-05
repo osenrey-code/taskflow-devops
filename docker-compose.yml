@@ -1,0 +1,37 @@
+services:
+  taskflow:
+    build: .
+    image: ${TASKFLOW_IMAGE:-taskflow:local}
+    container_name: taskflow-app
+    ports:
+      - "3000:3000"
+    volumes:
+      - taskflow-data:/app/data
+    environment:
+      PORT: 3000
+      DATA_DIR: /app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks: [observability]
+
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    container_name: taskflow-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      taskflow:
+        condition: service_healthy
+    networks: [observability]
+
+volumes:
+  taskflow-data:
+
+networks:
+  observability:

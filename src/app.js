@@ -33,7 +33,16 @@ function createApp({ db = new TaskRepository(), metrics = new Metrics() } = {}) 
     res.type('text/plain').send(metrics.toPrometheus());
   });
 
-  app.get('/api/tasks', (_req, res) => res.json({ data: db.list() }));
+  app.get('/api/tasks', (req, res) => {
+    const status = req.query.status === undefined ? 'all' : String(req.query.status);
+    if (!['all', 'pending', 'completed'].includes(status)) {
+      return res.status(400).json({ error: 'El parámetro status debe ser all, pending o completed.' });
+    }
+    return res.json({
+      data: db.listByStatus(status),
+      summary: db.summary()
+    });
+  });
 
   app.post('/api/tasks', (req, res) => {
     const title = typeof req.body?.title === 'string' ? req.body.title.trim() : '';

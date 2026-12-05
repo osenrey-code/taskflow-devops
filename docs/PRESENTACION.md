@@ -39,8 +39,6 @@ Abrir `/api/health`, `/metrics` y Prometheus. Mostrar los contadores de solicitu
 - El health check detecta fallas de aplicación y base de datos.
 - El siguiente paso sería añadir autenticación, alertas gestionadas y un despliegue cloud.
 
-## Reparto para 3 personas
+## Presentación individual
 
-- Persona 1: aplicación y pruebas.
-- Persona 2: Docker y monitoreo.
-- Persona 3: pipeline, documentación y preguntas.
+La persona que presenta debe explicar el flujo completo: aplicación, pruebas, Docker, GitHub Actions, Prometheus y las decisiones tomadas. Si el profesor exige trabajo grupal, informar previamente que la entrega se completó individualmente por falta de coordinación.

@@ -90,6 +90,7 @@ Las pruebas cubren health check, CRUD, validación de entrada y exposición de m
 - `/api/health` permite configurar un monitor de disponibilidad.
 - `/metrics` expone solicitudes, errores, uptime y respuestas por código HTTP.
 - Prometheus hace scraping cada 15 segundos mediante `monitoring/prometheus.yml`.
+- Prometheus carga alertas para caída del servicio y aumento de errores desde `monitoring/alerts.yml`.
 - El contenedor tiene healthcheck y política `restart: unless-stopped`.
 
 Consulta el runbook en [`docs/OPERACIONES.md`](docs/OPERACIONES.md) y la explicación del pipeline en [`docs/PIPELINE.md`](docs/PIPELINE.md).
@@ -105,3 +106,7 @@ La guía de presentación está en [`docs/PRESENTACION.md`](docs/PRESENTACION.md
 - Persona C: GitHub Actions, documentación y presentación.
 
 Todos deben poder explicar el flujo completo y revisar el código antes de entregar.
+
+## 10. Modalidad individual
+
+Esta versión puede presentarse como entrega individual si el grupo no logra coordinarse. Conviene informar al profesor y conservar las evidencias de los commits, las pruebas y la ejecución del pipeline.

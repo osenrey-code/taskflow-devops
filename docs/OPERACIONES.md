@@ -16,14 +16,16 @@ docker compose down
 3. Revisar `docker compose logs --tail=100 taskflow`.
 4. Consultar `http://localhost:3000/metrics`.
 5. Revisar el objetivo `taskflow` en `http://localhost:9090/targets`.
+6. Revisar las alertas cargadas en `http://localhost:9090/alerts`.
 
 ## Alertas simples sugeridas
 
-En una instalación real, configurar alertas cuando:
+El proyecto ya incluye reglas Prometheus en `monitoring/alerts.yml`:
 
-- `taskflow_errors_total` aumente durante cinco minutos.
-- el health check no responda con HTTP 200.
-- `up{job="taskflow"} == 0`.
+- `TaskFlowDown`: el target `taskflow` permanece caído durante un minuto.
+- `TaskFlowHighErrorRate`: los errores 5xx superan 0.05 por segundo durante dos minutos.
+
+Prometheus muestra el estado en `http://localhost:9090/alerts`. Para enviar notificaciones por correo, Slack u otro canal habría que añadir Alertmanager.
 
 ## Backup y rollback
 

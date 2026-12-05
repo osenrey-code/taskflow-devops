@@ -2,6 +2,7 @@ const path = require('node:path');
 const express = require('express');
 const { TaskRepository } = require('./db');
 const { Metrics } = require('./metrics');
+const logger = require('./logger');
 
 function createApp({ db = new TaskRepository(), metrics = new Metrics() } = {}) {
   const app = express();
@@ -13,7 +14,7 @@ function createApp({ db = new TaskRepository(), metrics = new Metrics() } = {}) 
     res.on('finish', () => {
       const durationMs = Date.now() - started;
       metrics.record(req.method, res.statusCode, durationMs);
-      console.log(JSON.stringify({ event: 'http_request', method: req.method, path: req.path, status: res.statusCode, durationMs }));
+      logger.info('http_request', { method: req.method, path: req.path, status: res.statusCode, durationMs });
     });
     next();
   });
@@ -69,7 +70,7 @@ function createApp({ db = new TaskRepository(), metrics = new Metrics() } = {}) 
   app.use(express.static(path.join(__dirname, '..', 'public')));
   app.use((_req, res) => res.status(404).json({ error: 'Recurso no encontrado.' }));
   app.use((error, _req, res, _next) => {
-    console.error(JSON.stringify({ event: 'application_error', message: error.message }));
+    logger.error('application_error', { message: error.message });
     res.status(500).json({ error: 'Error interno del servidor.' });
   });
   return app;

@@ -68,9 +68,10 @@ El workflow `.github/workflows/ci-cd.yml` se ejecuta en cada Pull Request y push
 
 1. Descarga el repositorio y configura Node.js 22.
 2. Ejecuta `npm ci` para instalar dependencias reproducibles.
-3. Ejecuta ESLint y las pruebas unitarias/de integración con `npm run validate`.
+3. Ejecuta ESLint, pruebas unitarias y pruebas de integración con `npm run validate`.
 4. Construye la imagen Docker.
 5. En `main`, publica la imagen en GitHub Container Registry con tags por commit y `latest`.
+6. Levanta un entorno Docker temporal, verifica los health checks de la aplicación, del colector de logs y de Prometheus, y lo destruye al terminar.
 
 También se incluye un `Jenkinsfile` equivalente para una instalación Jenkins con Docker disponible.
 
@@ -86,7 +87,8 @@ Las pruebas cubren health check, CRUD, validación de entrada y exposición de m
 
 ## 7. Monitoreo y operación
 
-- Los logs se emiten como JSON a stdout, para que Docker o una plataforma de logs los centralice.
+- Los logs se emiten como JSON a stdout y también se envían al colector central `taskflow-log-collector`.
+- El colector conserva los eventos en el volumen `taskflow-logs` y permite consultarlos en `/logs`.
 - `/api/health` permite configurar un monitor de disponibilidad.
 - `/metrics` expone solicitudes, errores, uptime y respuestas por código HTTP.
 - Prometheus hace scraping cada 15 segundos mediante `monitoring/prometheus.yml`.

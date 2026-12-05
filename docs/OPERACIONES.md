@@ -6,6 +6,7 @@
 docker compose up -d
 docker compose ps
 docker compose logs -f taskflow
+curl http://localhost:3100/logs?limit=20
 docker compose down
 ```
 
@@ -14,9 +15,10 @@ docker compose down
 1. Abrir `http://localhost:3000/api/health`.
 2. Ejecutar `docker compose ps` y verificar que el estado sea healthy.
 3. Revisar `docker compose logs --tail=100 taskflow`.
-4. Consultar `http://localhost:3000/metrics`.
-5. Revisar el objetivo `taskflow` en `http://localhost:9090/targets`.
-6. Revisar las alertas cargadas en `http://localhost:9090/alerts`.
+4. Consultar los logs centralizados en `http://localhost:3100/logs?limit=20`.
+5. Consultar `http://localhost:3000/metrics`.
+6. Revisar el objetivo `taskflow` en `http://localhost:9090/targets`.
+7. Revisar las alertas cargadas en `http://localhost:9090/alerts`.
 
 ## Alertas simples sugeridas
 
@@ -43,6 +45,12 @@ Para volver a una imagen anterior, establecer la etiqueta deseada:
 TASKFLOW_IMAGE=ghcr.io/ORGANIZACION/REPOSITORIO:sha-XXXX docker compose up -d
 ```
 
-## Logs
+## Logs centralizados
 
-Cada solicitud genera un evento JSON con método, ruta, código HTTP y duración. Esto permite enviarlo sin cambios a Loki, ELK, CloudWatch o cualquier colector compatible con stdout.
+Cada solicitud genera un evento JSON con método, ruta, código HTTP y duración. El servicio `taskflow-log-collector` recibe esos eventos en `POST /logs` y los conserva en el volumen Docker `taskflow-logs`. Para consultar los últimos eventos:
+
+```bash
+curl http://localhost:3100/logs?limit=20
+```
+
+En un entorno productivo, este colector puede reemplazarse por Loki, ELK o CloudWatch sin cambiar el formato de los eventos.

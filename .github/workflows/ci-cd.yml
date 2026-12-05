@@ -47,3 +47,34 @@ jobs:
           push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+
+  deployment:
+    name: Despliegue automatizado de validación
+    needs: [quality, container]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Levantar entorno Docker de validación
+        run: docker compose up -d --build
+      - name: Verificar aplicación desplegada
+        run: |
+          for attempt in {1..20}; do
+            if curl --fail --silent http://localhost:3000/api/health; then
+              echo
+              curl --fail --silent http://localhost:3100/health
+              echo
+              curl --fail --silent http://localhost:9090/-/ready
+              exit 0
+            fi
+            sleep 3
+          done
+          docker compose ps
+          docker compose logs --no-color
+          exit 1
+      - name: Mostrar estado y logs
+        if: always()
+        run: docker compose ps && docker compose logs --no-color --tail=100
+      - name: Apagar entorno de validación
+        if: always()
+        run: docker compose down -v

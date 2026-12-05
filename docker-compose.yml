@@ -1,4 +1,29 @@
 services:
+  log-collector:
+    build: .
+    image: ${TASKFLOW_IMAGE:-taskflow:local}
+    container_name: taskflow-log-collector
+    command: ["node", "src/log-collector.js"]
+    ports:
+      - "3100:3100"
+    volumes:
+      - taskflow-logs:/app/logs
+    environment:
+      PORT: 3100
+      LOG_DIR: /app/logs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3100/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    networks: [observability]
+
   taskflow:
     build: .
     image: ${TASKFLOW_IMAGE:-taskflow:local}
@@ -10,12 +35,21 @@ services:
     environment:
       PORT: 3000
       DATA_DIR: /app/data
+      LOG_COLLECTOR_URL: http://log-collector:3100/logs
     restart: unless-stopped
+    depends_on:
+      log-collector:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
       interval: 30s
       timeout: 5s
       retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
     networks: [observability]
 
   prometheus:
@@ -29,10 +63,16 @@ services:
     depends_on:
       taskflow:
         condition: service_healthy
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
     networks: [observability]
 
 volumes:
   taskflow-data:
+  taskflow-logs:
 
 networks:
   observability:

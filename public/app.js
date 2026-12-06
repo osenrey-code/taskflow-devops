@@ -87,14 +87,20 @@ taskForm.addEventListener('submit', async (event) => {
 function showFeedback(message, isError = false) { feedback.textContent = message; feedback.classList.toggle('error', isError); }
 
 function escapeHtml(value) {
-  const entities = {
-    '&': '&',
-    '<': '<',
-    '>': '>',
-    '"': '"'
+  const amp = String.fromCharCode(38);
+  const lt = String.fromCharCode(60);
+  const gt = String.fromCharCode(62);
+  const quot = String.fromCharCode(34);
+  const apos = String.fromCharCode(39);
+  const pattern = new RegExp(`[${amp}${lt}${gt}${quot}${apos}]`, 'g');
+  const map = {
+    [amp]: `${amp}amp;`,
+    [lt]: `${amp}lt;`,
+    [gt]: `${amp}gt;`,
+    [quot]: `${amp}quot;`,
+    [apos]: `${amp}#39;`
   };
-  entities[String.fromCharCode(39)] = ''';
-  return String(value).replace(/[&<>"']/g, (character) => entities[character]);
+  return String(value).replace(pattern, (ch) => map[ch]);
 }
 
 async function checkHealth() {

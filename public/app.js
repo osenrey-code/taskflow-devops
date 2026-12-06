@@ -85,7 +85,17 @@ taskForm.addEventListener('submit', async (event) => {
 });
 
 function showFeedback(message, isError = false) { feedback.textContent = message; feedback.classList.toggle('error', isError); }
-function escapeHtml(value) { return String(value).replace(/[&<>'"]/g, (character) => ({ '&': '&', '<': '<', '>': '>', '\'': ''', '"': '"' }[character])); }
+
+function escapeHtml(value) {
+  const entities = {
+    '&': '&',
+    '<': '<',
+    '>': '>',
+    '"': '"'
+  };
+  entities[String.fromCharCode(39)] = ''';
+  return String(value).replace(/[&<>"']/g, (character) => entities[character]);
+}
 
 async function checkHealth() {
   try { const response = await api('/api/health'); health.textContent = `Servicio ${response.status}`; health.className = 'status status-ok'; }

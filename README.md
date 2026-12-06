@@ -103,7 +103,7 @@ La guía de presentación está en [`docs/PRESENTACION.md`](docs/PRESENTACION.md
 
 ## 9. Participación del equipo
 
-- Responsable principal del repositorio: desarrollo base, Docker, CI/CD, monitoreo y documentación.
+- Osvaldo E. Reynoso Corona (2025-2041): desarrollo base, Docker, CI/CD, monitoreo y documentación.
 - Jayson John Bueno Vásquez (2022-1738): mejoras funcionales y pruebas.
   - Filtro de tareas por estado.
   - Resumen/contador de tareas.

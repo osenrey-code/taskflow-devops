@@ -1,4 +1,6 @@
-# Hoja de entrega individual
+# Hoja de entrega — versión anterior
+
+> Este archivo corresponde a la versión individual inicial. Para entregar después de incorporar a Jayson, utiliza `docs/ENTREGA_GRUPAL.md`.
 
 ## Proyecto
 

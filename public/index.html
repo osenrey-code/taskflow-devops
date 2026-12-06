@@ -38,6 +38,20 @@
           </div>
           <span id="task-count" class="count">0 tareas</span>
         </div>
+
+        <div class="toolbar">
+          <div id="filter-group" class="filters" role="group" aria-label="Filtrar tareas por estado">
+            <button class="filter-btn active" data-filter="all" type="button">Todas</button>
+            <button class="filter-btn" data-filter="pending" type="button">Pendientes</button>
+            <button class="filter-btn" data-filter="completed" type="button">Completadas</button>
+          </div>
+          <div id="task-summary" class="summary" aria-live="polite">
+            <span class="summary-chip">Total: <strong>0</strong></span>
+            <span class="summary-chip">Pendientes: <strong>0</strong></span>
+            <span class="summary-chip">Completadas: <strong>0</strong></span>
+          </div>
+        </div>
+
         <p id="feedback" class="feedback" role="status"></p>
         <ul id="task-list" class="task-list"></ul>
       </section>

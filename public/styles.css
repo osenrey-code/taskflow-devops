@@ -33,7 +33,15 @@ button { border: 0; border-radius: 10px; padding: 12px 16px; color: white; backg
 button:hover { background: var(--accent-dark); }
 .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .count { background: var(--soft); color: var(--accent-dark); }
-.feedback { min-height: 20px; margin: 16px 0 0; color: var(--muted); font-size: .9rem; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.filters { display: inline-flex; flex-wrap: wrap; gap: 8px; }
+.filter-btn { padding: 8px 13px; border: 1px solid var(--line); border-radius: 999px; background: #ffffff; color: var(--muted); font-size: .8rem; font-weight: 700; }
+.filter-btn:hover { border-color: var(--accent); color: var(--accent-dark); background: var(--soft); }
+.filter-btn.active { border-color: var(--accent); background: var(--accent); color: #ffffff; }
+.summary { display: flex; flex-wrap: wrap; gap: 8px; }
+.summary-chip { padding: 6px 11px; border-radius: 999px; background: #f4f5f8; color: var(--muted); font-size: .78rem; font-weight: 600; }
+.summary-chip strong { color: var(--ink); font-weight: 800; }
+.feedback { min-height: 20px; margin: 14px 0 0; color: var(--muted); font-size: .9rem; }
 .feedback.error { color: #b42318; }
 .task-list { display: grid; gap: 10px; padding: 0; margin: 0; list-style: none; }
 .task { display: flex; align-items: center; gap: 14px; padding: 15px; border: 1px solid var(--line); border-radius: 14px; }

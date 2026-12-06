@@ -27,6 +27,24 @@ class TaskRepository {
     return this.db.prepare('SELECT * FROM tasks ORDER BY completed ASC, id DESC').all().map(normalize);
   }
 
+  listByStatus(status = 'all') {
+    const allTasks = this.list();
+    if (status === 'pending') return allTasks.filter((task) => !task.completed);
+    if (status === 'completed') return allTasks.filter((task) => task.completed);
+    return allTasks;
+  }
+
+  summary() {
+    const allTasks = this.list();
+    const completed = allTasks.filter((task) => task.completed).length;
+    const total = allTasks.length;
+    return {
+      total,
+      completed,
+      pending: total - completed
+    };
+  }
+
   get(id) {
     const row = this.db.prepare('SELECT * FROM tasks WHERE id = ?').get(id);
     return row ? normalize(row) : null;

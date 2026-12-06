@@ -101,14 +101,17 @@ Consulta el runbook en [`docs/OPERACIONES.md`](docs/OPERACIONES.md) y la explica
 
 La guía de presentación está en [`docs/PRESENTACION.md`](docs/PRESENTACION.md). La demo recomendada dura 5–7 minutos: mostrar un cambio, ejecutar pruebas, levantar Compose, crear/completar una tarea, consultar health y métricas, y explicar el flujo CI/CD.
 
-## 9. Trabajo grupal sugerido
+## 9. Participación del equipo
 
-- Persona A: aplicación y pruebas.
-- Persona B: Docker, Compose y monitoreo.
-- Persona C: GitHub Actions, documentación y presentación.
+- Responsable principal del repositorio: desarrollo base, Docker, CI/CD, monitoreo y documentación.
+- Jayson John Bueno Vásquez (2022-1738): mejoras funcionales y pruebas.
+  - Filtro de tareas por estado.
+  - Resumen/contador de tareas.
+  - Pruebas para las nuevas funcionalidades.
+  - Actualización del README.
 
-Todos deben poder explicar el flujo completo y revisar el código antes de entregar.
+Ambos integrantes deben poder explicar el flujo completo y revisar el código antes de entregar.
 
-## 10. Modalidad individual
+## 10. Modalidad de entrega
 
-Esta versión puede presentarse como entrega individual si el grupo no logra coordinarse. Conviene informar al profesor y conservar las evidencias de los commits, las pruebas y la ejecución del pipeline.
+La entrega se presenta como trabajo con participación de dos integrantes. Se conserva la evidencia de la rama local `feature/mejoras-y-pruebas`, sus commits, las pruebas y la ejecución de Docker. El Pull Request debe quedar asociado al repositorio antes del cierre definitivo si el profesor requiere evidencia GitHub de cada aporte.

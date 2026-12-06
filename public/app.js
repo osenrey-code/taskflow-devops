@@ -1,8 +1,12 @@
 const taskForm = document.querySelector('#task-form');
 const taskList = document.querySelector('#task-list');
 const taskCount = document.querySelector('#task-count');
+const taskSummary = document.querySelector('#task-summary');
+const filterGroup = document.querySelector('#filter-group');
 const feedback = document.querySelector('#feedback');
 const health = document.querySelector('#health');
+
+let currentFilter = 'all';
 
 async function api(url, options = {}) {
   const response = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...options });
@@ -14,13 +18,27 @@ async function api(url, options = {}) {
 }
 
 async function loadTasks() {
-  const response = await api('/api/tasks');
+  const query = currentFilter === 'all' ? '' : `?status=${encodeURIComponent(currentFilter)}`;
+  const response = await api(`/api/tasks${query}`);
+  renderSummary(response.summary, response.data.length);
   renderTasks(response.data);
 }
 
+function renderSummary(summary, visibleCount) {
+  const stats = summary || { total: visibleCount, pending: 0, completed: 0 };
+  taskCount.textContent = `${visibleCount} ${visibleCount === 1 ? 'tarea' : 'tareas'}`;
+  taskSummary.innerHTML = `
+    <span class="summary-chip">Total: <strong>${stats.total}</strong></span>
+    <span class="summary-chip">Pendientes: <strong>${stats.pending}</strong></span>
+    <span class="summary-chip">Completadas: <strong>${stats.completed}</strong></span>
+  `;
+}
+
 function renderTasks(tasks) {
-  taskCount.textContent = `${tasks.length} ${tasks.length === 1 ? 'tarea' : 'tareas'}`;
-  taskList.innerHTML = tasks.length ? tasks.map(taskTemplate).join('') : '<li class="empty">Todavía no hay tareas. Agrega la primera para iniciar el flujo.</li>';
+  const emptyMessage = currentFilter === 'all'
+    ? 'Todavía no hay tareas. Agrega la primera para iniciar el flujo.'
+    : 'No hay tareas en este filtro.';
+  taskList.innerHTML = tasks.length ? tasks.map(taskTemplate).join('') : `<li class="empty">${emptyMessage}</li>`;
   taskList.querySelectorAll('[data-action="toggle"]').forEach((checkbox) => checkbox.addEventListener('change', () => toggleTask(checkbox.dataset.id, checkbox.checked)));
   taskList.querySelectorAll('[data-action="delete"]').forEach((button) => button.addEventListener('click', () => deleteTask(button.dataset.id)));
 }
@@ -32,6 +50,20 @@ function taskTemplate(task) {
     <button class="delete" data-action="delete" data-id="${task.id}" type="button">Eliminar</button>
   </li>`;
 }
+
+filterGroup.addEventListener('click', async (event) => {
+  const button = event.target.closest('[data-filter]');
+  if (!button || button.dataset.filter === currentFilter) {
+    return;
+  }
+  currentFilter = button.dataset.filter;
+  filterGroup.querySelectorAll('[data-filter]').forEach((item) => item.classList.toggle('active', item.dataset.filter === currentFilter));
+  try {
+    await loadTasks();
+  } catch (error) {
+    showFeedback(error.message, true);
+  }
+});
 
 async function toggleTask(id, completed) {
   try { await api(`/api/tasks/${id}`, { method: 'PATCH', body: JSON.stringify({ completed }) }); await loadTasks(); showFeedback('Estado actualizado.'); }
@@ -53,7 +85,7 @@ taskForm.addEventListener('submit', async (event) => {
 });
 
 function showFeedback(message, isError = false) { feedback.textContent = message; feedback.classList.toggle('error', isError); }
-function escapeHtml(value) { return String(value).replace(/[&<>'"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\'': '&#39;', '"': '&quot;' }[character])); }
+function escapeHtml(value) { return String(value).replace(/[&<>'"]/g, (character) => ({ '&': '&', '<': '<', '>': '>', '\'': ''', '"': '"' }[character])); }
 
 async function checkHealth() {
   try { const response = await api('/api/health'); health.textContent = `Servicio ${response.status}`; health.className = 'status status-ok'; }
